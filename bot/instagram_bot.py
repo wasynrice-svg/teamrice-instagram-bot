@@ -7,6 +7,7 @@ What it does
   reply          Replies to new comments that match a rule in reply_rules.json.
   refresh-token  Renews the Instagram access token so it doesn't expire.
   all            post + reply (this is what the 15-minute schedule runs).
+  lint           Checks every "Comment WORD" caption has a reply rule (no token needed).
 
 It only uses Python's built-in libraries, so there is nothing to install.
 
@@ -322,9 +323,12 @@ def run_post(ig):
 # Comment replies
 # --------------------------------------------------------------------------
 
-def find_rule(text, rules):
+def find_rule(text, rules, post_id=None):
     lowered = (text or "").lower()
     for rule in rules:
+        scope = rule.get("posts")
+        if scope and post_id not in scope:
+            continue  # this keyword only belongs to specific posts
         for kw in rule.get("keywords", []):
             kw = kw.lower().strip()
             if not kw:
@@ -366,6 +370,8 @@ def run_reply(ig):
     handled = set(state.get("handled", []))
     replied_pairs = set(state.get("replied_pairs", []))
     my_username = (ig.user.get("username") or "").lower()
+    # media id -> posts.csv id, so a keyword can be tied to the post that promotes it
+    post_ids = {r.get("media_id"): pid for pid, r in load_json(POSTED_STATE, {}).items() if r.get("media_id")}
     sent = 0
 
     for media in ig.recent_media(check_posts):
@@ -385,7 +391,7 @@ def run_reply(ig):
             pair = f"{media['id']}:{username}"
             if pair in replied_pairs:
                 continue  # never reply to the same person twice on one post
-            rule = find_rule(c.get("text"), rules)
+            rule = find_rule(c.get("text"), rules, post_ids.get(media["id"]))
             if not rule:
                 continue
 
@@ -393,22 +399,64 @@ def run_reply(ig):
             if is_dry_run():
                 log(f"[dry run] Would answer @{c.get('username')} on {media['id']} using '{label}': {c.get('text')!r}")
                 continue
-            try:
-                if rule.get("public_reply"):
-                    ig.reply_publicly(cid, fill(rule["public_reply"], c))
-                if rule.get("private_reply"):
+            # Send the DM first, so a public "check your DMs" is only posted when it's true.
+            dm_ok = True
+            if rule.get("private_reply"):
+                try:
                     ig.reply_privately(cid, fill(rule["private_reply"], c))
-                log(f"+ Replied to @{c.get('username')} ('{label}')")
-                replied_pairs.add(pair)
-                sent += 1
-            except InstagramError as e:
-                log(f"! Could not reply to comment {cid}: {e}")
+                    log(f"+ DM sent to @{c.get('username')} ('{label}')")
+                except InstagramError as e:
+                    dm_ok = False
+                    log(f"! DM to @{c.get('username')} failed ('{label}'): {e}")
+                    log("  If this says the user can't be messaged or permission is missing, see README > Auto-replying > If DMs fail.")
+            public = rule.get("public_reply") if dm_ok else rule.get("fallback_public_reply")
+            if public:
+                try:
+                    ig.reply_publicly(cid, fill(public, c))
+                    log(f"+ Public reply to @{c.get('username')} ('{label}')")
+                except InstagramError as e:
+                    log(f"! Public reply to comment {cid} failed: {e}")
+            replied_pairs.add(pair)
+            sent += 1
 
     if not is_dry_run():
         state["handled"] = sorted(handled)[-5000:]
         state["replied_pairs"] = sorted(replied_pairs)[-5000:]
         save_json(COMMENT_STATE, state)
     log(f"Comment check done - {sent} repl{'y' if sent == 1 else 'ies'} sent.")
+
+
+# --------------------------------------------------------------------------
+# Lint: every "Comment WORD" in a caption must have a matching reply rule
+# --------------------------------------------------------------------------
+
+def lint():
+    rules_cfg = load_json(RULES_FILE, {})
+    rules = rules_cfg.get("rules", [])
+    problems = 0
+    if not rules_cfg.get("enabled", False):
+        log("! reply_rules.json has \"enabled\": false - no comment keyword will get a reply.")
+        problems += 1
+    posted = load_json(POSTED_STATE, {})
+    for post in read_posts():
+        if posted.get(post["id"], {}).get("status") == "published":
+            continue  # already live; its caption can't change now
+        caption = post.get("caption", "").replace("\\n", "\n")
+        for word in re.findall(r"[Cc]omment ([A-Z0-9]{3,})", caption):
+            if not find_rule(word, rules, post["id"]):
+                log(f"! {post['id']}: caption says 'Comment {word}' but no rule answers it on this post.")
+                problems += 1
+        for word in re.findall(r"\bDM(?: us)? \"?([A-Z0-9]{3,})", caption):
+            log(f"! {post['id']}: caption says 'DM {word}' - the bot can't answer DMs. Use 'Comment {word}' instead.")
+            problems += 1
+    known = set(p["id"] for p in read_posts())
+    for rule in rules:
+        for pid in rule.get("posts", []):
+            if pid not in known:
+                log(f"! Rule '{rule.get('name')}' lists post '{pid}', which isn't in posts.csv.")
+                problems += 1
+    log(f"Keyword check: {'all good' if not problems else f'{problems} problem(s) above'}.")
+    return problems
 
 
 # --------------------------------------------------------------------------
@@ -445,8 +493,10 @@ def run_refresh(ig):
 
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if command not in ("post", "reply", "all", "refresh-token", "check"):
-        raise SystemExit("Usage: instagram_bot.py [post|reply|all|refresh-token|check]")
+    if command not in ("post", "reply", "all", "refresh-token", "check", "lint"):
+        raise SystemExit("Usage: instagram_bot.py [post|reply|all|refresh-token|check|lint]")
+    if command == "lint":
+        sys.exit(1 if lint() else 0)
 
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
     if not token and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
@@ -458,6 +508,7 @@ def main():
         log("DRY RUN - nothing will be posted or sent.")
 
     if command == "check":
+        lint()
         log(f"Connected to Instagram as @{ig.user.get('username')} (id {ig.user_id}).")
         return
     if command == "refresh-token":

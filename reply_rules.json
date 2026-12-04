@@ -1,1 +1,316 @@
-{"enabled":false,"settings":{"check_last_n_posts":10,"max_replies_per_run":20},"rules":[{"name":"info / price","keywords":["info","price","how much","cost","details","$"],"public_reply":"Thanks @{username}! We just sent you a DM with the details 📩","private_reply":"Hi! Thanks for your interest in this listing. Here are the details: [add listing link]. Want to book a showing? Just reply here and our team will get back to you."},{"name":"showing / tour","keywords":["showing","tour","viewing","visit","see it"],"public_reply":"We'd love to show you around, @{username}! Check your DMs 🏡","private_reply":"Hi! Thanks for reaching out about a showing. What days and times work best for you? A member of Team Rice will confirm shortly."},{"name":"compliment","keywords":["beautiful","stunning","gorgeous","dream home","wow","love this"],"public_reply":"Thank you so much, @{username}! 🙌"}]}
+{
+  "enabled": true,
+  "settings": {
+    "check_last_n_posts": 30,
+    "max_replies_per_run": 20
+  },
+  "rules": [
+    {
+      "name": "DECEMBER",
+      "keywords": [
+        "december"
+      ],
+      "posts": [
+        "dec04-december-buy"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Thanks for commenting DECEMBER. DK or Rob will send you what's on the market in the Columbia Valley right now. To pick the right ones: which towns are you looking at, and roughly what price range?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "BUILD – 3 lots",
+      "keywords": [
+        "build"
+      ],
+      "posts": [
+        "dec06-build-your-own"
+      ],
+      "public_reply": "Details are in your DMs, @{username} 🏔️",
+      "private_reply": "Hi! Here are the three lots:\n• Lot 57 Upper Lakeview Rd, Windermere — $399,000 (MLS® 10351808)\n• 5-640 Upper Lakeview Rd, The Highlands — $229,000 (MLS® 10381906)\n• Lot 48 Pine Ridge Mountain Lane, Invermere — $99,000 (MLS® 10351992)\nWhich one caught your eye? We can set up a walk-through. If you'd like, reply with the best time to reach you and DK or Rob will follow up.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "MOUNTAINTOP",
+      "keywords": [
+        "mountaintop"
+      ],
+      "posts": [
+        "dec08-mountaintop"
+      ],
+      "public_reply": "Check your DMs, @{username} 🏡",
+      "private_reply": "Hi! Thanks for asking about 4931 Mountaintop Drive, Fairmont Hot Springs — listed at $1,100,000 (MLS® 10391727). Want to book a private showing? Reply with a few days and times that work and DK or Rob will confirm.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "VISTA",
+      "keywords": [
+        "vista"
+      ],
+      "posts": [
+        "dec09-vista-806k"
+      ],
+      "public_reply": "Floor plans are headed to your DMs, @{username} 📩",
+      "private_reply": "Hi! Thanks for asking about Vista Heights, 510 14th Street, Invermere — 3 bed, 3 bath, 1,830 sq ft, built 2025, from $806,000. DK or Rob will send you the floor plans here shortly. If you'd like, reply with the best time to reach you and DK or Rob will follow up.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "POINTE",
+      "keywords": [
+        "pointe"
+      ],
+      "posts": [
+        "dec10-pointe-of-view"
+      ],
+      "public_reply": "Sent you the side-by-side, @{username} 📩",
+      "private_reply": "Hi! Here are the four units at Lake Windermere Pointe of View, 205 Third Ave, Invermere:\n• #2212 — $369,000 (MLS® 10380604)\n• #3412 — $375,000 (MLS® 10386725)\n• #3107 — $415,000 (MLS® 10405981)\n• #3302 — $439,000 (MLS® 10386264)\nWant to see one in person? Reply here and DK or Rob will set it up.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "WORTH – price check",
+      "keywords": [
+        "worth"
+      ],
+      "posts": [
+        "dec11-wait-for-spring"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Happy to do a free price check. What's the address (or neighbourhood) of your place? DK or Rob will get back to you with what it would likely sell for today.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "LEDGEROCK",
+      "keywords": [
+        "ledgerock"
+      ],
+      "posts": [
+        "nov16-ledgerock-flip",
+        "dec13-ledgerock-snow"
+      ],
+      "public_reply": "Check your DMs, @{username} 🏔️",
+      "private_reply": "Hi! Thanks for asking about 2557 Ledgerock Ridge, Castle Rock, Invermere — $1,399,000 (MLS® 10344476). DK or Rob will send you the full winter photo set and can set up a private tour. What days work for you?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "LAND – lots under $165K",
+      "keywords": [
+        "land"
+      ],
+      "posts": [
+        "dec15-lots-under-165k"
+      ],
+      "public_reply": "Details are in your DMs, @{username} 📩",
+      "private_reply": "Hi! Here are the lots under $165K:\n• 823 Copper Ridge Ln, Copper Point — $99,876 (MLS® 10392644)\n• Lot 18 Brewer Rise Ridge, Castlerock — $128,900 (MLS® 10369379)\n• Lots 2 & 3 Fairmont Resort Rd — $149,000 each (MLS® 10359962 / 10360185)\n• Lot 4 Fairmont Resort Rd — $159,000 (MLS® 10360188)\n• Lot 6 Aspen Grove Pl, Fairmont — $164,900 (MLS® 10385219)\nWhich one should we send more on?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "NUMBERS",
+      "keywords": [
+        "numbers"
+      ],
+      "posts": [
+        "dec16-income-needed"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Happy to run it for your situation. Roughly what price range are you looking at, and how much do you plan to put down? We'll connect you with a local mortgage broker for exact numbers.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "BREWER",
+      "keywords": [
+        "brewer"
+      ],
+      "posts": [
+        "nov12-brewer-rise",
+        "dec17-brewer-rise"
+      ],
+      "public_reply": "Listing package is headed to your DMs, @{username} 📩",
+      "private_reply": "Hi! Thanks for asking about 2621 Brewer Ridge Rise, Castlerock, Invermere — $1,399,000 (MLS® 10404304). DK or Rob will send you the full listing package here shortly. Private showings are available through the holidays — what days work for you?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "STRATEGY",
+      "keywords": [
+        "strategy"
+      ],
+      "posts": [
+        "dec18-negotiate"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Happy to talk strategy. Are you looking at a specific property, or still deciding where to buy? Tell us a bit about it and DK or Rob will get back to you.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "GREYWOLF",
+      "keywords": [
+        "greywolf"
+      ],
+      "posts": [
+        "nov27-greywolf",
+        "dec20-greywolf"
+      ],
+      "public_reply": "Check your DMs, @{username} ⛷️",
+      "private_reply": "Hi! Thanks for asking about 1802 Greywolf Drive, Panorama — $1,875,000, on the Greywolf Golf Course (MLS® 10396017). DK or Rob will send you the details here shortly. If you'd like, reply with the best time to reach you and DK or Rob will follow up.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "RADIUM – condos",
+      "keywords": [
+        "radium"
+      ],
+      "posts": [
+        "dec22-radium-condos"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Here are the three Radium condos:\n• 215-4769 Forster Road Landing, The Peaks — $335,000 (MLS® 10395301)\n• 521-500 Bighorn Blvd, Bighorn Meadows — $369,000 (MLS® 10396594)\n• 2-4883 Stanley St, Radium Resort — $619,000 (MLS® 10398912)\nWhich one would you like to see? Reply with a few times and we'll book it.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "FAIRMONT",
+      "keywords": [
+        "fairmont"
+      ],
+      "posts": [
+        "dec24-fairmont"
+      ],
+      "public_reply": "Merry Christmas, @{username}! Details are in your DMs 🎄",
+      "private_reply": "Hi, and Merry Christmas! Here's what's listed in Fairmont right now:\n• 2005A-5052 Riverview Rd, Mountainview Villas — $179,900 (MLS® 10402272)\n• 1004-5052 Riverview Rd, Mountainview Villas — $319,000 (MLS® 10387459)\n• 5075 Hwy 93/95, residential acreage — $1,500,000 (MLS® 10380951)\nDK or Rob will follow up after the holidays — or reply here anytime.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "QUALIFY",
+      "keywords": [
+        "qualify"
+      ],
+      "posts": [
+        "dec26-deal-almost-lost"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Thanks for reaching out. Tell us a little about what you're hoping to buy and roughly when, and DK or Rob will walk you through your options and connect you with a lender who fits.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "PINERIDGE",
+      "keywords": [
+        "pineridge"
+      ],
+      "posts": [
+        "nov10-pineridge",
+        "dec27-pineridge"
+      ],
+      "public_reply": "The video tour is in your DMs, @{username} 🎥",
+      "private_reply": "Hi! Thanks for asking about 1853 Pineridge Mountain Trail, Invermere — $1,495,000 (MLS® 10387364). DK or Rob will send you the video tour here shortly and can set up a private showing. What days work for you?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "STARTER – under $400K",
+      "keywords": [
+        "starter"
+      ],
+      "posts": [
+        "dec29-under-400k"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Here's what's under $400K right now:\n• 215D-2049 Summit Dr, Panorama — $69,900 (MLS® 10402966)\n• 106-2090 Summit Dr, Taynton Lodge, Panorama — $284,900 (MLS® 10396788)\n• 18A Wolf Cres, Windermere (half duplex) — $399,000 (MLS® 10394861)\nWhich one would you like to see?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "SEARCH – 2027",
+      "keywords": [
+        "search"
+      ],
+      "posts": [
+        "jan01-buying-in-2027",
+        "jan04-best-neighbourhoods"
+      ],
+      "public_reply": "Let's build your search, @{username}! Check your DMs 📩",
+      "private_reply": "Hi! Let's build your 2027 search. Which towns are you considering (Invermere, Radium, Fairmont, Windermere, Panorama), what's your price range, and when are you hoping to move?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "VALUE (Nov)",
+      "keywords": [
+        "value"
+      ],
+      "posts": [
+        "nov14-oct-prices"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Happy to tell you what your place would sell for today. What's the address or neighbourhood? DK or Rob will get back to you.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "VALLEY (Nov)",
+      "keywords": [
+        "valley"
+      ],
+      "posts": [
+        "nov22-oct-supply",
+        "nov09-dk-panorama"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Happy to walk you through the Columbia Valley market. Which towns are you looking at, and roughly what price range?",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "REPORT (Nov)",
+      "keywords": [
+        "report"
+      ],
+      "posts": [
+        "nov25-market-report"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Which area of the valley would you like the report for? DK or Rob will send it over.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "WINTER (Nov)",
+      "keywords": [
+        "winter"
+      ],
+      "posts": [
+        "nov13-winter-guide"
+      ],
+      "public_reply": "Sent you a DM, @{username} 📩",
+      "private_reply": "Hi! Thinking about a place before ski season? Tell us which towns you're looking at and your rough price range, and we'll send you what's available.",
+      "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
+    },
+    {
+      "name": "info / price",
+      "keywords": [
+        "info",
+        "price",
+        "how much",
+        "cost",
+        "details",
+        "$"
+      ],
+      "public_reply": "Thanks @{username}! We just sent you a DM with the details 📩",
+      "private_reply": "Hi! Thanks for your interest. Which listing are you asking about? Reply here and DK or Rob will send you the details and help set up a showing."
+    },
+    {
+      "name": "showing / tour",
+      "keywords": [
+        "showing",
+        "tour",
+        "viewing",
+        "visit",
+        "see it"
+      ],
+      "public_reply": "We'd love to show you around, @{username}! Check your DMs 🏡",
+      "private_reply": "Hi! Thanks for reaching out about a showing. What days and times work best for you? A member of Team Rice will confirm shortly."
+    },
+    {
+      "name": "compliment",
+      "keywords": [
+        "beautiful",
+        "stunning",
+        "gorgeous",
+        "dream home",
+        "wow",
+        "love this"
+      ],
+      "public_reply": "Thank you so much, @{username}! 🙌"
+    }
+  ]
+}

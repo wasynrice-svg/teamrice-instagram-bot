@@ -101,6 +101,12 @@ The bot is built not to come across as spammy:
 - It never replies to your own comments.
 - It sends at most 20 replies per run.
 
+**Tying a keyword to its post:** add `"posts": ["dec09-vista-806k"]` to a rule (the `id`s from `posts.csv`) and that keyword is only answered on those posts, so "VISTA" on an unrelated post doesn't send the Vista Heights DM. Rules without `posts` work everywhere. Put specific rules above the general ones; the first match wins.
+
+**Always write "Comment WORD", never "DM us WORD", in captions.** The bot can only see comments. Run **Actions → Instagram bot → Run workflow → check** and it lists any caption whose keyword has no rule.
+
+**If DMs fail** (the log shows `! DM to @... failed`): in the Instagram app go to **Settings → Messages and story replies → Message controls → Connected tools** and turn on **Allow access to messages**. The token also needs the *manage messages* permission from Step 3. When a DM fails, the bot posts the `fallback_public_reply` instead of claiming it sent one. Instagram only allows a DM reply within 7 days of the comment.
+
 **DMs people send you directly** (not comment replies) aren't handled by this bot, because instant DM replies need an always-on server. The free option is Instagram's own **Automated responses / Instant replies** in Meta Business Suite → Inbox → Automations. That works fine alongside this bot.
 
 ---
