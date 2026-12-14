@@ -10,11 +10,15 @@ on:
         description: "What should it do?"
         type: choice
         default: check
-        options: [check, all, post, reply, refresh-token]
+        options: [check, all, post, reply, refresh-token, audio]
       dry_run:
         description: "Dry run (show what would happen, don't post)"
         type: boolean
         default: true
+      music_search:
+        description: "For the audio task: words to search (blank = trending)"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # so the bot can save its memory in the state/ folder
@@ -52,8 +56,13 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
+          FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+          FB_IG_USER_ID: ${{ vars.FB_IG_USER_ID }}
+          FB_APP_ID: ${{ vars.FB_APP_ID }}
+          FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
           DRY_RUN: ${{ steps.task.outputs.dry }}
-        run: python bot/instagram_bot.py ${{ steps.task.outputs.name }}
+          MUSIC_SEARCH: ${{ inputs.music_search }}
+        run: python bot/instagram_bot.py ${{ steps.task.outputs.name }} "$MUSIC_SEARCH"
 
       - name: Save bot memory
         if: always()

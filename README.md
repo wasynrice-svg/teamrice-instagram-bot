@@ -80,10 +80,42 @@ If you skip this, the Monday token job will fail with a clear message on any wee
 | `media` | One file name for a single photo/Reel, or several separated by `\|` for a carousel (max 10). Full `https://` links also work. |
 | `caption` | Your caption. Type `\n` where you want a line break. Wrap it in quotes if it contains commas. |
 | `status` | Leave **blank** to schedule it. Put `draft` to hold it back. |
+| `audio` | Optional, Reels only: `trending`, search words, or an audio id. See **Music on Reels**. |
 
 Posts go out within about 15 minutes of their time; GitHub's timer sometimes runs a little late. If a post is more than 12 hours overdue, for example because the bot was paused, it's skipped rather than posted late. You can change that in `config.json`.
 
 **To re-post something:** give it a new `id`.
+
+---
+
+## Music on Reels (Instagram's music library, trending sounds included)
+
+Instagram only lets outside tools add its music through **Facebook Login**, so this uses a second connection. Everything else (posting, comment replies, DMs) keeps using the original Instagram connection.
+
+### Adding music to a Reel
+Fill in the `audio` column of `posts.csv` on any single-video Reel row:
+
+| What you put | What happens |
+|---|---|
+| `trending` | The bot picks Instagram's top trending track at the moment it posts. |
+| Search words, like `christmas piano` | The bot uses the top match. |
+| An audio id, like `1234567890` | Always that exact track. **Recommended**, since you've heard it first. |
+
+**To find tracks and ids:** Actions → Instagram bot → Run workflow → task **audio**, type words in **music_search** (or leave it blank for trending) → Run. Open the run's log to see a list of tracks with ids. Preview any of them in the Instagram app before using it.
+
+- Music is mixed at full volume with the video's own sound turned down to 30%. Change `reel_music_volume` / `reel_original_sound_volume` (1–100) in `config.json`.
+- Music only works on Reels. Photos and carousels are posted without it.
+- If the music connection isn't working, the Reel still posts on time **without music**, and the log says why.
+- Instagram can't preview a Reel with music before it posts. It goes live as set.
+- The library is the music Instagram licenses for business accounts. It's close to what you see in the app, but not identical.
+
+### One-time setup (about 15 minutes)
+1. **Link Instagram to a Facebook Page.** On the Team Rice Facebook Page: **Settings → Linked accounts → Instagram → Connect account**, and log in as @teamrice.realestate. (Or do it in Meta Business Suite → Settings → Instagram accounts.)
+2. **Make a Facebook token.** Go to **developers.facebook.com/tools/explorer**. At the top right, pick the same app the bot already uses. Under **Permissions**, add `instagram_basic`, `instagram_content_publish`, `pages_show_list` and `pages_read_engagement`. Click **Generate Access Token** and approve, choosing the Team Rice Page and @teamrice.realestate.
+3. **Make it last 60 days.** Click the blue **i** next to the token → **Open in Access Token Tool** → **Extend Access Token** at the bottom. Copy the long token it shows.
+4. **Give it to GitHub.** Settings → Secrets and variables → Actions → **New repository secret**. Name `FB_ACCESS_TOKEN`, paste the token, save.
+5. **Let it renew itself (recommended).** In the app dashboard → **App settings → Basic**, copy the App ID and App Secret. Add the App ID under the **Variables** tab as `FB_APP_ID`, and the App Secret as a **secret** named `FB_APP_SECRET`. This needs `GH_PAT` from Step 6 above. Without it, repeat steps 2–4 every couple of months.
+6. **Test.** Actions → Instagram bot → Run workflow → task **check**. The log should say `Music on Reels: connected through Facebook as @teamrice.realestate`.
 
 ---
 

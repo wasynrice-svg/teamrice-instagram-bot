@@ -8,6 +8,7 @@ What it does
   refresh-token  Renews the Instagram access token so it doesn't expire.
   all            post + reply (this is what the 15-minute schedule runs).
   lint           Checks every "Comment WORD" caption has a reply rule (no token needed).
+  audio [words]  Lists Instagram music you can put on a Reel (trending if no words given).
 
 It only uses Python's built-in libraries, so there is nothing to install.
 
@@ -15,6 +16,14 @@ Settings come from environment variables (GitHub Actions sets these for you):
   IG_ACCESS_TOKEN   required - your long-lived Instagram token (a GitHub secret)
   DRY_RUN           "true" = show what would happen without touching Instagram
   GH_PAT            optional - lets refresh-token save the renewed token itself
+
+Music on Reels (optional) uses a second connection through Facebook Login,
+because Instagram only offers its music library that way:
+  FB_ACCESS_TOKEN   long-lived Facebook user token with instagram_basic +
+                    instagram_content_publish (+ pages_show_list)
+  FB_IG_USER_ID     optional - the Instagram account's id as Facebook sees it
+                    (found automatically if left out)
+  FB_APP_ID, FB_APP_SECRET  optional - let refresh-token renew FB_ACCESS_TOKEN
 """
 
 import csv
@@ -83,6 +92,7 @@ def parse_ig_time(value):
 CONFIG = load_json(CONFIG_FILE, {})
 API_VERSION = CONFIG.get("api_version", "v23.0")
 API_BASE = os.environ.get("IG_API_BASE", "https://graph.instagram.com").rstrip("/")
+FB_API_BASE = "https://graph.facebook.com"
 
 
 class InstagramError(Exception):
@@ -90,19 +100,21 @@ class InstagramError(Exception):
 
 
 class Instagram:
-    def __init__(self, token):
+    def __init__(self, token, base=None, ig_user_id=None):
         if not token:
             raise SystemExit(
                 "IG_ACCESS_TOKEN is missing. Add it under Settings > Secrets and "
                 "variables > Actions in your GitHub repo (see README step 4)."
             )
         self.token = token
+        self.base = (base or API_BASE).rstrip("/")
+        self.ig_user_id = ig_user_id
         self._user = None
 
     def _request(self, method, path, params=None, json_body=None, versioned=True):
         params = dict(params or {})
         params["access_token"] = self.token
-        prefix = f"{API_BASE}/{API_VERSION}" if versioned else API_BASE
+        prefix = f"{self.base}/{API_VERSION}" if versioned else self.base
         url = f"{prefix}/{path.lstrip('/')}"
         data = None
         headers = {}
@@ -138,11 +150,16 @@ class Instagram:
     @property
     def user(self):
         if self._user is None:
-            self._user = self.get("me", fields="user_id,username")
+            if self.ig_user_id:
+                self._user = self.get(self.ig_user_id, fields="id,username")
+            else:
+                self._user = self.get("me", fields="user_id,username")
         return self._user
 
     @property
     def user_id(self):
+        if self.ig_user_id:
+            return self.ig_user_id
         return self.user.get("user_id") or self.user.get("id")
 
     # ---- publishing -----------------------------------------------------
@@ -160,7 +177,7 @@ class Instagram:
             time.sleep(10)
             waited += 10
 
-    def create_container(self, url, caption=None, carousel_item=False, story=False):
+    def create_container(self, url, caption=None, carousel_item=False, story=False, audio=None):
         params = {}
         is_video = url.lower().split("?")[0].endswith(VIDEO_EXTENSIONS)
         if story:
@@ -171,6 +188,8 @@ class Instagram:
         if is_video:
             params["media_type"] = "VIDEO" if carousel_item else "REELS"
             params["video_url"] = url
+            if audio and not carousel_item:
+                params["audio_configuration"] = json.dumps(audio)
         else:
             params["image_url"] = url
         if carousel_item:
@@ -179,11 +198,11 @@ class Instagram:
             params["caption"] = caption
         return self.post(f"{self.user_id}/media", **params)["id"]
 
-    def publish(self, media_urls, caption, story=False):
+    def publish(self, media_urls, caption, story=False, audio=None):
         if story:
             container = self.create_container(media_urls[0], story=True)
         elif len(media_urls) == 1:
-            container = self.create_container(media_urls[0], caption)
+            container = self.create_container(media_urls[0], caption, audio=audio)
         else:
             children = [self.create_container(u, carousel_item=True) for u in media_urls]
             for child in children:
@@ -215,6 +234,14 @@ class Instagram:
             json_body={"recipient": {"comment_id": comment_id}, "message": {"text": message}},
         )
 
+    # ---- music (Facebook Login connection only) ---------------------------
+
+    def search_audio(self, query=None, audio_type="music"):
+        params = {"audio_type": audio_type, "user_id": self.user_id}
+        if query:
+            params["search_query"] = query
+        return self.get("ig_audio", **params).get("data", [])
+
     # ---- token -----------------------------------------------------------
 
     def refresh_token(self):
@@ -242,6 +269,50 @@ def media_url(item):
     return f"https://raw.githubusercontent.com/{repo}/{branch}/{path}"
 
 
+def connect_facebook():
+    """The second connection, used only for Reels with music. None if not set up."""
+    token = os.environ.get("FB_ACCESS_TOKEN", "").strip()
+    if not token:
+        return None
+    fb = Instagram(token, base=FB_API_BASE)
+    ig_id = os.environ.get("FB_IG_USER_ID", "").strip()
+    if not ig_id:
+        pages = fb.get("me/accounts", fields="name,instagram_business_account{id,username}").get("data", [])
+        linked = [p["instagram_business_account"] for p in pages if p.get("instagram_business_account")]
+        if not linked:
+            raise InstagramError(
+                "FB_ACCESS_TOKEN works, but none of its Facebook Pages has an Instagram account linked. "
+                "Link @teamrice.realestate to the Team Rice Facebook Page (README: Music on Reels)."
+            )
+        ig_id = linked[0]["id"]
+    fb.ig_user_id = ig_id
+    return fb
+
+
+def is_reel(post_urls, is_story):
+    return not is_story and len(post_urls) == 1 and post_urls[0].lower().split("?")[0].endswith(VIDEO_EXTENSIONS)
+
+
+def resolve_audio(fb, spec):
+    """posts.csv 'audio' column -> audio_configuration. Accepts an audio id,
+    'trending' (the top trending track at posting time) or search words."""
+    spec = spec.strip()
+    if spec.isdigit():
+        audio_id = spec
+    else:
+        query = None if spec.lower() == "trending" else spec
+        tracks = fb.search_audio(query)
+        if not tracks:
+            raise InstagramError(f"no Instagram music found for '{spec}'")
+        audio_id = str(tracks[0]["id"])
+        log(f"  music: '{tracks[0].get('title')}' by {tracks[0].get('display_artist', '?')} (id {audio_id})")
+    return {
+        "audio_id": audio_id,
+        "audio_volume": int(CONFIG.get("reel_music_volume", 100)),
+        "video_volume": int(CONFIG.get("reel_original_sound_volume", 30)),
+    }
+
+
 def read_posts():
     if not POSTS_FILE.exists():
         return []
@@ -262,6 +333,8 @@ def run_post(ig):
     state = load_json(POSTED_STATE, {})
     now = now_utc()
     changed = False
+    fb = None
+    fb_tried = False
 
     for post in read_posts():
         pid = post["id"]
@@ -300,13 +373,34 @@ def run_post(ig):
             continue
         caption = post.get("caption", "").replace("\\n", "\n")
 
+        audio_spec = post.get("audio", "")
+        if audio_spec and not is_reel(urls, is_story):
+            log(f"! {pid}: music only works on a single-video Reel - posting without it.")
+            audio_spec = ""
+
         if is_dry_run():
             kind = "story" if is_story else f"{len(urls)} item(s)"
-            log(f"[dry run] Would publish {pid} ({kind}): {caption[:60]!r}")
+            music = f" with music '{audio_spec}'" if audio_spec else ""
+            log(f"[dry run] Would publish {pid} ({kind}){music}: {caption[:60]!r}")
             continue
 
+        publisher, audio = ig, None
+        if audio_spec:
+            try:
+                if not fb_tried:
+                    fb_tried = True
+                    fb = connect_facebook()
+                if fb is None:
+                    log(f"! {pid}: has music, but FB_ACCESS_TOKEN isn't set up - posting without music.")
+                else:
+                    audio = resolve_audio(fb, audio_spec)
+                    publisher = fb
+            except InstagramError as e:
+                log(f"! {pid}: couldn't add music ({e}) - posting without music.")
+                publisher, audio = ig, None
+
         try:
-            media_id = ig.publish(urls, caption, story=is_story)
+            media_id = publisher.publish(urls, caption, story=is_story, audio=audio)
             log(f"+ Published {pid} -> Instagram media {media_id}")
             state[pid] = {"status": "published", "media_id": media_id, "published_at": now.isoformat()}
         except InstagramError as e:
@@ -455,6 +549,12 @@ def lint():
             if pid not in known:
                 log(f"! Rule '{rule.get('name')}' lists post '{pid}', which isn't in posts.csv.")
                 problems += 1
+    for post in read_posts():
+        if post.get("audio") and posted.get(post["id"], {}).get("status") != "published":
+            media = [m for m in post.get("media", "").split("|") if m.strip()]
+            if not is_reel(media, post.get("type", "").lower() == "story"):
+                log(f"! {post['id']}: has music but isn't a single-video Reel - music will be skipped.")
+                problems += 1
     log(f"Keyword check: {'all good' if not problems else f'{problems} problem(s) above'}.")
     return problems
 
@@ -463,10 +563,49 @@ def lint():
 # Token refresh
 # --------------------------------------------------------------------------
 
+def save_secret(name, value):
+    subprocess.run(
+        ["gh", "secret", "set", name, "--repo", os.environ["GITHUB_REPOSITORY"]],
+        input=value.encode(),
+        check=True,
+        env={**os.environ, "GH_TOKEN": os.environ["GH_PAT"]},
+    )
+
+
+def run_refresh_facebook():
+    token = os.environ.get("FB_ACCESS_TOKEN", "").strip()
+    app_id = os.environ.get("FB_APP_ID", "").strip()
+    secret = os.environ.get("FB_APP_SECRET", "").strip()
+    if not token:
+        return
+    if not (app_id and secret and os.environ.get("GH_PAT")):
+        log("Music connection: FB_APP_ID / FB_APP_SECRET / GH_PAT not all set, so FB_ACCESS_TOKEN "
+            "isn't renewed automatically. Make a new one before it expires (about 60 days).")
+        return
+    fb = Instagram(token, base=FB_API_BASE)
+    result = fb._request("GET", "oauth/access_token", {
+        "grant_type": "fb_exchange_token", "client_id": app_id,
+        "client_secret": secret, "fb_exchange_token": token,
+    })
+    new_token = result.get("access_token")
+    if not new_token:
+        log(f"! Music connection token refresh failed: {result}")
+        return
+    if new_token != token:
+        save_secret("FB_ACCESS_TOKEN", new_token)
+        log("Music connection: saved a renewed FB_ACCESS_TOKEN.")
+    else:
+        log("Music connection: token still good.")
+
+
 def run_refresh(ig):
     if is_dry_run():
         log("[dry run] Would refresh the access token.")
         return
+    try:
+        run_refresh_facebook()
+    except (InstagramError, subprocess.CalledProcessError) as e:
+        log(f"! Music connection token refresh failed: {e}")
     result = ig.refresh_token()
     new_token = result.get("access_token")
     days = int(result.get("expires_in", 0)) // 86400
@@ -480,12 +619,7 @@ def run_refresh(ig):
             "Instagram issued a new token string, but GH_PAT isn't set, so it can't be saved. "
             "Paste a fresh token into the IG_ACCESS_TOKEN secret, or add GH_PAT (README step 6)."
         )
-    subprocess.run(
-        ["gh", "secret", "set", "IG_ACCESS_TOKEN", "--repo", os.environ["GITHUB_REPOSITORY"]],
-        input=new_token.encode(),
-        check=True,
-        env={**os.environ, "GH_TOKEN": os.environ["GH_PAT"]},
-    )
+    save_secret("IG_ACCESS_TOKEN", new_token)
     log("Saved the new token to the IG_ACCESS_TOKEN secret.")
 
 
@@ -493,10 +627,22 @@ def run_refresh(ig):
 
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if command not in ("post", "reply", "all", "refresh-token", "check", "lint"):
-        raise SystemExit("Usage: instagram_bot.py [post|reply|all|refresh-token|check|lint]")
+    if command not in ("post", "reply", "all", "refresh-token", "check", "lint", "audio"):
+        raise SystemExit("Usage: instagram_bot.py [post|reply|all|refresh-token|check|lint|audio [words]]")
     if command == "lint":
         sys.exit(1 if lint() else 0)
+    if command == "audio":
+        fb = connect_facebook()
+        if fb is None:
+            raise SystemExit("FB_ACCESS_TOKEN isn't set, so the music library isn't available (README: Music on Reels).")
+        query = " ".join(sys.argv[2:]).strip() or None
+        tracks = fb.search_audio(query)
+        log(f"{'Trending music' if not query else f'Music matching {query!r}'} ({len(tracks)} found).")
+        log("Copy an id into the 'audio' column of posts.csv:")
+        for t in tracks[:25]:
+            secs = int(t.get("duration_in_ms", 0)) // 1000
+            log(f"  {t.get('id')}  {t.get('title')} - {t.get('display_artist', '?')} ({secs // 60}:{secs % 60:02d})")
+        return
 
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
     if not token and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
@@ -510,6 +656,14 @@ def main():
     if command == "check":
         lint()
         log(f"Connected to Instagram as @{ig.user.get('username')} (id {ig.user_id}).")
+        try:
+            fb = connect_facebook()
+            if fb is None:
+                log("Music on Reels: not set up (no FB_ACCESS_TOKEN).")
+            else:
+                log(f"Music on Reels: connected through Facebook as @{fb.user.get('username')} (id {fb.ig_user_id}).")
+        except InstagramError as e:
+            log(f"! Music on Reels: {e}")
         return
     if command == "refresh-token":
         run_refresh(ig)
