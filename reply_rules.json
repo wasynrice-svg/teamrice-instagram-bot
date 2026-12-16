@@ -26,7 +26,7 @@
         "dec06-build-your-own"
       ],
       "public_reply": "Details are in your DMs, @{username} 🏔️",
-      "private_reply": "Hi! Here are the three lots:\n• Lot 57 Upper Lakeview Rd, Windermere — $399,000 (MLS® 10351808)\n• 5-640 Upper Lakeview Rd, The Highlands — $229,000 (MLS® 10381906)\n• Lot 48 Pine Ridge Mountain Lane, Invermere — $99,000 (MLS® 10351992)\nWhich one caught your eye? We can set up a walk-through. If you'd like, reply with the best time to reach you and DK or Rob will follow up.",
+      "private_reply": "Hi! Here are the three lots:\n• Lot 57 Upper Lakeview Rd, Windermere — $389,000 (MLS® 10351808)\n• 5-640 Upper Lakeview Rd, The Highlands — $229,000 (MLS® 10381906)\n• Lot 48 Pine Ridge Mountain Lane, Invermere — $89,900 (MLS® 10351992)\nWhich one caught your eye? We can set up a walk-through. If you'd like, reply with the best time to reach you and DK or Rob will follow up.",
       "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
     },
     {
@@ -38,7 +38,7 @@
         "dec08-mountaintop"
       ],
       "public_reply": "Check your DMs, @{username} 🏡",
-      "private_reply": "Hi! Thanks for asking about 4931 Mountaintop Drive, Fairmont Hot Springs — listed at $1,100,000 (MLS® 10391727). Want to book a private showing? Reply with a few days and times that work and DK or Rob will confirm.",
+      "private_reply": "Hi! Thanks for asking about 4931 Mountaintop Drive, Fairmont Hot Springs — listed at $1,075,000 (MLS® 10391727). Want to book a private showing? Reply with a few days and times that work and DK or Rob will confirm.",
       "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
     },
     {
