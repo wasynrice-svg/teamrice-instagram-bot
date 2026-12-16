@@ -198,7 +198,7 @@
         "dec27-pineridge"
       ],
       "public_reply": "The video tour is in your DMs, @{username} 🎥",
-      "private_reply": "Hi! Thanks for asking about 1853 Pineridge Mountain Trail, Invermere — $1,495,000 (MLS® 10387364). DK or Rob will send you the video tour here shortly and can set up a private showing. What days work for you?",
+      "private_reply": "Hi! Thanks for asking about 1853 Pineridge Mountain Trail, Invermere — $1,450,000 (MLS® 10387364). DK or Rob will send you the video tour here shortly and can set up a private showing. What days work for you?",
       "fallback_public_reply": "Thanks @{username}! Send us a quick DM and we'll get you the details 📩"
     },
     {
