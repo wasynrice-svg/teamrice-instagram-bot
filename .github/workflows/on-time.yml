@@ -1,0 +1,158 @@
+name: Post on time
+
+# GitHub's timer often runs hours late. When this does start, it waits for the next
+# post due within 24 hours and publishes it on time. A run that shows as "in progress"
+# for hours is normal: it's just waiting. (GitHub caps a job at 6 hours, so the wait
+# is split into several jobs.)
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+    paths: [posts.csv, config.json, .github/workflows/on-time.yml]
+
+concurrency:
+  group: instagram-on-time
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  wait1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      due: ${{ steps.wait.outputs.due }}
+      more: ${{ steps.wait.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: wait
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'false' }}
+        run: python3 bot/wait_for_next_post.py
+  post1:
+    needs: wait1
+    if: ${{ !cancelled() && needs.wait1.outputs.due == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/instagram.yml
+    secrets: inherit
+  wait2:
+    needs: [wait1, post1]
+    if: ${{ !cancelled() && needs.wait1.outputs.more == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      due: ${{ steps.wait.outputs.due }}
+      more: ${{ steps.wait.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: wait
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'false' }}
+        run: python3 bot/wait_for_next_post.py
+  post2:
+    needs: wait2
+    if: ${{ !cancelled() && needs.wait2.outputs.due == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/instagram.yml
+    secrets: inherit
+  wait3:
+    needs: [wait2, post2]
+    if: ${{ !cancelled() && needs.wait2.outputs.more == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      due: ${{ steps.wait.outputs.due }}
+      more: ${{ steps.wait.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: wait
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'false' }}
+        run: python3 bot/wait_for_next_post.py
+  post3:
+    needs: wait3
+    if: ${{ !cancelled() && needs.wait3.outputs.due == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/instagram.yml
+    secrets: inherit
+  wait4:
+    needs: [wait3, post3]
+    if: ${{ !cancelled() && needs.wait3.outputs.more == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      due: ${{ steps.wait.outputs.due }}
+      more: ${{ steps.wait.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: wait
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'false' }}
+        run: python3 bot/wait_for_next_post.py
+  post4:
+    needs: wait4
+    if: ${{ !cancelled() && needs.wait4.outputs.due == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/instagram.yml
+    secrets: inherit
+  wait5:
+    needs: [wait4, post4]
+    if: ${{ !cancelled() && needs.wait4.outputs.more == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      due: ${{ steps.wait.outputs.due }}
+      more: ${{ steps.wait.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: wait
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'false' }}
+        run: python3 bot/wait_for_next_post.py
+  post5:
+    needs: wait5
+    if: ${{ !cancelled() && needs.wait5.outputs.due == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/instagram.yml
+    secrets: inherit
+  wait6:
+    needs: [wait5, post5]
+    if: ${{ !cancelled() && needs.wait5.outputs.more == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      due: ${{ steps.wait.outputs.due }}
+      more: ${{ steps.wait.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: wait
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'false' }}
+        run: python3 bot/wait_for_next_post.py
+  post6:
+    needs: wait6
+    if: ${{ !cancelled() && needs.wait6.outputs.due == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/instagram.yml
+    secrets: inherit

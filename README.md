@@ -82,7 +82,7 @@ If you skip this, the Monday token job will fail with a clear message on any wee
 | `status` | Leave **blank** to schedule it. Put `draft` to hold it back. |
 | `audio` | Optional, Reels only: `trending`, search words, or an audio id. See **Music on Reels**. |
 
-Posts go out within about 15 minutes of their time; GitHub's timer sometimes runs a little late. If a post is more than 12 hours overdue, for example because the bot was paused, it's skipped rather than posted late. You can change that in `config.json`.
+GitHub's timer can run hours late, so the **Post on time** workflow looks up to 24 hours ahead, waits, and publishes each post within a few minutes of its time. Seeing it "in progress" for hours in the Actions tab is normal. If a post is more than 24 hours overdue, for example because the bot was paused, it's skipped rather than posted late. You can change that in `config.json`.
 
 **To re-post something:** give it a new `id`.
 

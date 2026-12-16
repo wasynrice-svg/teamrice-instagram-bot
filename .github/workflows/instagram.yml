@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "*/15 * * * *"   # every 15 minutes: publish due posts + answer comments
     - cron: "17 9 * * 1"     # Mondays: renew the access token
+  workflow_call:              # used by on-time.yml when a post is due
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       task:
@@ -33,6 +34,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # always the newest schedule and memory, so nothing posts twice
 
       - uses: actions/setup-python@v5
         with:
