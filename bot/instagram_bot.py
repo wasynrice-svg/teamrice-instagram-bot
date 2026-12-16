@@ -240,7 +240,7 @@ class Instagram:
         params = {"audio_type": audio_type, "user_id": self.user_id}
         if query:
             params["search_query"] = query
-        return self.get("ig_audio", **params).get("data", [])
+        return self.get("ig_audio", **params).get("audio", [])
 
     # ---- token -----------------------------------------------------------
 
@@ -304,7 +304,7 @@ def resolve_audio(fb, spec):
         tracks = fb.search_audio(query)
         if not tracks:
             raise InstagramError(f"no Instagram music found for '{spec}'")
-        audio_id = str(tracks[0]["id"])
+        audio_id = str(tracks[0]["audio_id"])
         log(f"  music: '{tracks[0].get('title')}' by {tracks[0].get('display_artist', '?')} (id {audio_id})")
     return {
         "audio_id": audio_id,
@@ -641,7 +641,7 @@ def main():
         log("Copy an id into the 'audio' column of posts.csv:")
         for t in tracks[:25]:
             secs = int(t.get("duration_in_ms", 0)) // 1000
-            log(f"  {t.get('id')}  {t.get('title')} - {t.get('display_artist', '?')} ({secs // 60}:{secs % 60:02d})")
+            log(f"  {t.get('audio_id')}  {t.get('title')} - {t.get('display_artist', '?')} ({secs // 60}:{secs % 60:02d})")
         return
 
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
