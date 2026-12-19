@@ -103,5 +103,10 @@
     "status": "published",
     "media_id": "17996285226112050",
     "published_at": "2026-12-18T18:00:21.133251+00:00"
+  },
+  "dec05-panorama-opening": {
+    "status": "error",
+    "attempts": 1,
+    "last_error": "POST 17841447855196312/media failed (400): Error validating access token: Session has expired on Wednesday, 16-Dec-26 10:00:00 PST. The current time is Saturday, 19-Dec-26 07:00:23 PST."
   }
 }
