@@ -108,5 +108,10 @@
     "status": "error",
     "attempts": 3,
     "last_error": "POST 17841447855196312/media failed (400): Error validating access token: Session has expired on Wednesday, 16-Dec-26 10:00:00 PST. The current time is Saturday, 19-Dec-26 07:02:13 PST."
+  },
+  "dec14-christmas-lights": {
+    "status": "published",
+    "media_id": "18114900074184473",
+    "published_at": "2026-12-20T15:00:29.453008+00:00"
   }
 }
